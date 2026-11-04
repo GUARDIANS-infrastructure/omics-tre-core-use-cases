@@ -2,9 +2,9 @@
 
 Five core use cases for evaluating or designing a human omics Trusted Research Environment.
 
-[Download the latest PDF](https://github.com/GUARDIANS-infrastructure/omics-tre-core-use-cases/releases/latest/download/core-use-cases.pdf) · [All published revisions](https://github.com/GUARDIANS-infrastructure/omics-tre-core-use-cases/releases)
+[View latest PDF](https://github.com/GUARDIANS-infrastructure/omics-tre-core-use-cases/blob/pdf/core-use-cases.pdf) · [Download the latest PDF](https://github.com/GUARDIANS-infrastructure/omics-tre-core-use-cases/releases/latest/download/core-use-cases.pdf) · [All published revisions](https://github.com/GUARDIANS-infrastructure/omics-tre-core-use-cases/releases)
 
-The download becomes available after the first successful release build on `main`.
+The preview and download become available after their first successful publication from `main`.
 
 ## Sources and output
 
@@ -37,13 +37,15 @@ Re-run `./tools/export.sh` after editing either the Markdown or PlantUML. It alw
 
 ## GitHub build
 
-[Build PDF](.github/workflows/build-pdf.yml) runs on every push to any branch, on pull requests, and when started manually. There are no path filters or cancellation rules that skip newer builds. Each push builds the pushed revision; a push containing several commits builds its final revision.
+[Build PDF](.github/workflows/build-pdf.yml) runs on every branch push except to `pdf`, on pull requests, and when started manually. Each push builds the pushed revision; a push containing several commits builds its final revision.
 
 Every successful build uploads a `pdf-build` Actions artifact containing `pdf/core-use-cases.pdf` and `revision.json`, retained for 30 days. Branch and pull-request builds stop there.
 
 Successful pushes to `main`, and manual builds of `main`, also publish a GitHub release with the PDF attached. Each source commit has a tag such as `build-20261104-abc123456789`. A rerun reuses an existing published release; an interrupted draft can be resumed. The PDF is attached and verified before the release is published. Published assets are never replaced.
 
-Publication jobs are queued separately from builds. Older builds that finish late cannot move the latest download backwards; a failed build or upload leaves the previous published PDF available. A deliberate rollback of `main` can publish that revision as latest. The download link above refers to the latest successfully published main revision. Release PDFs are independent of the temporary Actions artifact retention. Only source files and tooling are committed; builds do not write generated files back to the repository.
+Publication jobs are queued separately from builds. Older builds that finish late cannot move the latest download backwards; a failed build or upload leaves the previous published PDF available. A deliberate rollback of `main` can publish that revision as latest. The download link above refers to the latest successfully published main revision. Release PDFs are independent of the temporary Actions artifact retention.
+
+After publishing, the action copies the latest release PDF to `core-use-cases.pdf` on the dedicated `pdf` branch for viewing in GitHub. Those commits stay off `main`, and pushes to `pdf` do not trigger builds.
 
 ## Document revisions
 

@@ -2,7 +2,7 @@ name: Build PDF
 
 "on":
   push:
-    branches: ["**"]
+    branches: ["**", "!pdf"]
   pull_request:
   workflow_dispatch:
 
@@ -82,8 +82,6 @@ jobs:
     steps:
       - name: Check out publishing tools
         uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v7.0.0
@@ -103,3 +101,28 @@ jobs:
         run: >-
           python tools/publish_release.py --repo "$GH_REPO"
           --metadata output/revision.json --pdf output/pdf/core-use-cases.pdf
+
+      - name: Update PDF preview branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          preview_dir="$RUNNER_TEMP/pdf-preview"
+          mkdir -p "$preview_dir"
+          gh release download --repo "$GH_REPO" --pattern core-use-cases.pdf \
+            --dir "$preview_dir" --clobber
+
+          git ls-remote --heads origin refs/heads/pdf > "$RUNNER_TEMP/pdf-ref"
+          if [[ -s "$RUNNER_TEMP/pdf-ref" ]]; then
+            git fetch origin pdf
+            git checkout -B pdf FETCH_HEAD
+          else
+            git switch --orphan pdf
+          fi
+          cp "$preview_dir/core-use-cases.pdf" core-use-cases.pdf
+          git add -f core-use-cases.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update latest PDF"
+          git push origin HEAD:refs/heads/pdf
