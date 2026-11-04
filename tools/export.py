@@ -7,13 +7,13 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
-import re
 import sys
 import tempfile
 from urllib.parse import quote, unquote, urlsplit, urlunsplit, urljoin
 import xml.etree.ElementTree as ET
 
 import markdown
+from revision import get_revision, load_revision
 from pypdf import PdfReader, PdfWriter, Transformation
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -95,7 +95,7 @@ def styles(font_dir):
         normal, bold = 'Helvetica', 'Helvetica-Bold'
     return {
         'body': ParagraphStyle('body', fontName=normal, fontSize=10.5, leading=14, textColor=INK, spaceAfter=5),
-        'version': ParagraphStyle('version', fontName=normal, fontSize=9, leading=12, textColor=MUTED, spaceAfter=8),
+        'revision': ParagraphStyle('revision', fontName=normal, fontSize=9, leading=12, textColor=MUTED, spaceAfter=8),
         'title': ParagraphStyle('title', fontName=bold, fontSize=21, leading=25, textColor=INK, spaceAfter=11, keepWithNext=True),
         'h2': ParagraphStyle('h2', fontName=bold, fontSize=12.8, leading=16, textColor=INK, spaceBefore=10, spaceAfter=6, keepWithNext=True),
         'h3': ParagraphStyle('h3', fontName=bold, fontSize=11.5, leading=14, textColor=INK, spaceBefore=8, spaceAfter=4, keepWithNext=True),
@@ -147,9 +147,8 @@ def export(args, root):
     style = styles(args.font_dir)
     title_node = root.find('h1')
     title = args.title or (''.join(title_node.itertext()) if title_node is not None else source.stem)
-    version_node = next((n for n in root if n.tag == 'p' and re.match(r'v\d', ''.join(n.itertext()))), None)
-    version = ''.join(version_node.itertext()).split(',', 1)[0] if version_node is not None else ''
-    footer = title + (' | ' + version if version else '')
+    revision = load_revision(args.revision_file) if args.revision_file else get_revision(source)
+    footer = revision['label'] + ' | ' + title
     base = BytesIO()
 
     def decorate(canvas, doc):
@@ -174,7 +173,8 @@ def export(args, root):
                       leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
         doc.addPageTemplates(PageTemplate(name, frames=[frame], onPage=decorate, pagesize=size))
 
-    story, placements, used_rules = [], [], set()
+    story = [Paragraph(escape('Revision: ' + revision['label']), style['revision'])]
+    placements, used_rules = [], set()
     orientation = 'portrait'
     last_heading = None
 
@@ -233,7 +233,7 @@ def export(args, root):
             key = 'title' if node.tag == 'h1' else (node.tag if node.tag in style else 'h4')
             story.append(Paragraph(inline(node, source, output, args.source_base_url), style[key]))
         elif node.tag == 'p':
-            key = 'story' if quoted else ('version' if node is version_node else 'body')
+            key = 'story' if quoted else 'body'
             story.append(Paragraph(inline(node, source, output, args.source_base_url), style[key]))
         elif node.tag == 'blockquote':
             for child in node:
@@ -283,7 +283,12 @@ def export(args, root):
         reader.pages[index].merge_transformed_page(page, Transformation().scale(scale).translate(x, y))
     writer = PdfWriter()
     writer.append(reader)
-    writer.add_metadata({'/Title': title, '/Subject': ''.join(version_node.itertext()) if version_node is not None else title})
+    writer.add_metadata({
+        '/Title': title, '/Subject': revision['label'],
+        '/SourceCommit': revision['commit'] or '',
+        '/SourceDate': revision['commit_timestamp'] or '',
+        '/WorkingCopy': str(revision['dirty']).lower(),
+    })
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
@@ -313,6 +318,7 @@ def main():
     parser.add_argument('--figure', action='append', default=[], metavar='IMAGE=PDF', help='Map an SVG image to a preconverted vector PDF (repeatable)')
     parser.add_argument('--layout', type=Path, help='Optional JSON page-layout rules')
     parser.add_argument('--title', help='Override PDF title; otherwise use the first Markdown H1')
+    parser.add_argument('--revision-file', type=Path, help='Frozen revision JSON; otherwise infer from Git')
     parser.add_argument('--source-base-url', help='Repository URL for the Markdown directory, to make PDF source links portable')
     parser.add_argument('--font-dir', type=Path, default=default_font_dir(), help='Directory of Liberation Sans TTFs; falls back to Helvetica')
     parser.add_argument('--list-images', action='store_true', help='List referenced local image paths without exporting')

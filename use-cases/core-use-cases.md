@@ -1,5 +1,3 @@
-v1.1, 28 October 2026.
-
 # Core use cases for a human omics TRE
 
 These five use cases define the core goals for evaluating or designing a human omics Trusted Research Environment. They cover primary and derived human omics data with linked phenotypic, clinical and demographic information.
@@ -83,11 +81,8 @@ Bursty computation, large retained datasets and transfers can dominate total ope
 
 ![Figure 1. Core use cases for a human omics TRE](core-use-cases.svg)
 
-Figure 1 shows the primary and enabling roles for each use case. The boundary is the TRE system; lines indicate participation. [Editable PlantUML source](core-use-cases.puml).
+Figure 1 shows the primary and enabling roles for each use case. The boundary is the TRE system; lines indicate participation.
 
 Figure 2 illustrates concerns arising within the human omics scope using genomics examples. It shows a principal role for each use case.
 
 ![Figure 2. Genomics-specific concerns for the five core use cases](core-use-cases-annotated.svg)
-
-[Editable PlantUML source for Figure 2](core-use-cases-annotated.puml).
-

@@ -2,6 +2,10 @@
 
 Five core use cases for evaluating or designing a human omics Trusted Research Environment.
 
+[Download the latest PDF](https://github.com/GUARDIANS-infrastructure/omics-tre-core-use-cases/releases/latest/download/core-use-cases.pdf) · [All published revisions](https://github.com/GUARDIANS-infrastructure/omics-tre-core-use-cases/releases)
+
+The download becomes available after the first successful release build on `main`.
+
 ## Sources and output
 
 Edit these sources:
@@ -35,16 +39,22 @@ Re-run `./tools/export.sh` after editing either the Markdown or PlantUML. It alw
 
 [Build PDF](.github/workflows/build-pdf.yml) runs on every push to any branch, on pull requests, and when started manually. There are no path filters or cancellation rules that skip newer builds. Each push builds the pushed revision; a push containing several commits builds its final revision.
 
-After a successful run, open **Actions → Build PDF → the run → Artifacts** and download `core-use-cases.pdf`. The PDF is uploaded directly and retained for 30 days. Its editable-source links point to the exact build commit. Only source files and tooling are committed; builds do not write generated files back to the repository.
+Every successful build uploads a `pdf-build` Actions artifact containing `pdf/core-use-cases.pdf` and `revision.json`, retained for 30 days. Branch and pull-request builds stop there.
 
-## Initialise the repository
+Successful pushes to `main`, and manual builds of `main`, also publish a GitHub release with the PDF attached. Each source commit has a tag such as `build-20261104-abc123456789`. A rerun reuses an existing published release; an interrupted draft can be resumed. The PDF is attached and verified before the release is published. Published assets are never replaced.
 
-This directory is ready for:
+Publication jobs are queued separately from builds. Older builds that finish late cannot move the latest download backwards; a failed build or upload leaves the previous published PDF available. A deliberate rollback of `main` can publish that revision as latest. The download link above refers to the latest successfully published main revision. Release PDFs are independent of the temporary Actions artifact retention. Only source files and tooling are committed; builds do not write generated files back to the repository.
 
-```sh
-git init -b main
-git add .
-git commit -m "Add omics TRE core use cases and PDF build"
-```
+## Document revisions
 
-Use `omics-tre-core-use-cases` as the GitHub repository slug. Create the remote under your chosen account or organisation, then add its URL as `origin` and push `main` to trigger the first hosted build.
+Do not maintain a semantic version or date in the Markdown. The exporter adds a source revision to the PDF heading, footer and metadata using the Git commit's UTC date and its first 12 SHA characters. The full SHA is stored in PDF metadata and release notes. These identify a source revision, not an approval status.
+
+Local builds with staged, unstaged or untracked non-ignored repository changes say **Working copy**. Generated images, PDFs and ignored local environments do not make a clean checkout dirty. Exports outside Git say **Working copy (unversioned)**. The date identifies the source commit, not the wall-clock time at which someone reruns the build.
+
+Selected commits can receive additional milestone tags later, without requiring version-number edits for every change.
+
+## Model rationale and evaluation
+
+- [Decision records](docs/adr/README.md) capture the model boundaries and significant choices.
+- [Source basis](docs/source-basis.md) records evidence and its limits.
+- [Evaluation scenarios](docs/evaluation-scenarios.md) provide conceptual probes for supplier or design reviews.

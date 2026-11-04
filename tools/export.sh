@@ -29,6 +29,7 @@ Environment overrides:
   PLANTUML_JAR    Use java -jar with this PlantUML jar instead
   RSVG_CONVERT    SVG converter executable (default: rsvg-convert)
   SOURCE_BASE_URL Repository URL for the Markdown directory (optional)
+  REVISION_FILE   Frozen revision JSON (optional; otherwise derived from Git)
 EOF
 }
 
@@ -70,7 +71,11 @@ command -v "$python" >/dev/null || die "Python not found: $python"
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/tre-export.XXXXXXXX")
 trap 'rm -rf -- "$work_dir"' EXIT
 "$python" "$script_dir/export.py" --input "$input" --list-images --null > "$work_dir/images"
-args=(--input "$input" --output "$output")
+revision_file=${REVISION_FILE:-$work_dir/revision.json}
+if [[ -z "${REVISION_FILE:-}" ]]; then
+    "$python" "$script_dir/revision.py" --input "$input" --output "$revision_file"
+fi
+args=(--input "$input" --output "$output" --revision-file "$revision_file")
 if [[ -n "${SOURCE_BASE_URL:-}" ]]; then args+=(--source-base-url "$SOURCE_BASE_URL"); fi
 if [[ -n "$layout" ]]; then args+=(--layout "$layout"); fi
 

@@ -53,10 +53,24 @@ tools/.venv/bin/python tools/export.py \
   --figure /absolute/path/to/diagram.svg=/absolute/path/to/diagram.pdf
 ```
 
-Repeat `--figure` for each SVG; the harness normally supplies these mappings. Direct PDF and raster image references need no mapping. `--title`, `--layout` and `--font-dir` are optional. Titles and version text otherwise come from the Markdown. Liberation Sans is detected in the standard Fedora and Ubuntu font directories; Helvetica is the fallback. Use `--font-dir` to select another directory.
+Repeat `--figure` for each SVG; the harness normally supplies these mappings. Direct PDF and raster image references need no mapping. `--title`, `--layout` and `--font-dir` are optional. The title otherwise comes from the Markdown; revision identity is derived from Git. Liberation Sans is detected in the standard Fedora and Ubuntu font directories; Helvetica is the fallback. Use `--font-dir` to select another directory.
 
 Supported Markdown includes headings, paragraphs, emphasis, links, blockquotes, tables, flat ordered/unordered lists, fenced code blocks, rules and standalone local images. Nested lists, remote images and unsupported HTML produce an error instead of silently disappearing.
 
-## Source links in CI
+## Optional source links
 
-Set `SOURCE_BASE_URL` to a URL for the Markdown source directory, ending in `/`, to make relative links in the PDF point to the repository. The GitHub workflow supplies a URL pinned to the build commit. Direct Python callers can pass `--source-base-url` instead. Without this option, links remain relative to the local PDF location.
+Set `SOURCE_BASE_URL` to a URL for the Markdown source directory, ending in `/`, to make relative links in the PDF point to the repository. The core use cases document intentionally contains no editable-source links; this option is available for other documents that need them. Direct Python callers can pass `--source-base-url` instead. Without this option, links remain relative to the local PDF location.
+
+## Revision identity
+
+The harness freezes Git metadata before rendering, using `revision.py`, and passes it to the exporter as `--revision-file`. Direct Python exports infer the revision from the input Markdown's repository unless this option is supplied. `REVISION_FILE` lets CI supply frozen metadata. Uncommitted staged, unstaged and untracked non-ignored repository changes produce a Working copy label. Generated and ignored files do not affect it.
+
+Use `revision.py --input document.md --output revision.json --require-clean` to require a committed source. Adding `--pdf result.pdf` checks the PDF's source metadata and records its SHA-256 digest. The release job validates that digest before any GitHub writes.
+
+`publish_release.py` is a CI publishing tool requiring GitHub CLI and a token with repository contents write permission. It accepts `--repo`, `--metadata` and `--pdf`. It creates a draft at the exact source commit, verifies the uploaded PDF and only then publishes. It resumes incomplete drafts and never replaces a published asset. Calls must be serialised; the workflow uses GitHub's `queue: max` concurrency mode. It checks commit ancestry before advancing Latest so a slower older build cannot replace a newer published revision.
+
+Run the tests without making any GitHub writes:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
