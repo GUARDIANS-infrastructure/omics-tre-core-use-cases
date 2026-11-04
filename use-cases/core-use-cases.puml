@@ -1,0 +1,58 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 16
+skinparam ArrowColor #46576A
+skinparam ArrowThickness 1.3
+skinparam actorBorderColor #25384B
+skinparam actorFontColor #1A2B3C
+skinparam usecaseBorderColor #294A69
+skinparam usecaseBackgroundColor #F3F7FA
+skinparam usecaseFontColor #132C42
+skinparam rectangleBorderColor #647789
+skinparam rectangleFontColor #132C42
+skinparam nodesep 24
+skinparam ranksep 28
+
+actor "Data\nSteward" as Steward
+actor "Researcher" as Researcher
+actor "Authorised\nReviewer\nDelegate" as Reviewer
+
+rectangle "Human omics TRE\nsystem" {
+  usecase "UC-01\nAuthorise access to\nomics data" as UC01
+  usecase "UC-02\nMake omics data\navailable at scale" as UC02
+  usecase "UC-03\nRun omics workflows\nat scale" as UC03
+  usecase "UC-04\nApprove omics\noutput release" as UC04
+  usecase "UC-05\nFund and account for\nTRE resource use" as UC05
+}
+
+actor "Data\nCustodian" as Custodian
+actor "TRE\nOperator" as Operator
+actor "Funder" as Funder
+
+' Association order supports layout; it does not imply execution order.
+' Longer associations leave room to distinguish crossings on both sides.
+Steward ----- UC01
+Steward ----- UC02
+Steward ----- UC04
+Researcher ----- UC01
+Researcher ----- UC03
+Researcher ----- UC04
+Researcher ----- UC05
+Reviewer ----- UC04
+UC01 ----- Custodian
+UC02 ----- Custodian
+UC02 ----- Operator
+UC03 ----- Operator
+UC04 ----- Custodian
+UC05 ----- Custodian
+UC05 ----- Operator
+UC05 ----- Funder
+
+legend bottom
+  Lines indicate participation
+endlegend
+caption Figure 1. Core use cases for a human omics TRE
+@enduml
