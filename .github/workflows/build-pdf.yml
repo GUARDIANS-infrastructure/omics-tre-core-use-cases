@@ -1,0 +1,49 @@
+name: Build PDF
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.0.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Install diagram dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            default-jre-headless plantuml graphviz librsvg2-bin fonts-liberation
+
+      - name: Install Python dependencies
+        run: python -m pip install -r tools/requirements.txt
+
+      - name: Build PDF
+        env:
+          PYTHON: python
+          SOURCE_BASE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/use-cases/
+        run: ./tools/export.sh
+
+      - name: Upload PDF
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: output/pdf/core-use-cases.pdf
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
