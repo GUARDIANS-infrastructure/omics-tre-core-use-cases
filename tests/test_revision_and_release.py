@@ -89,6 +89,27 @@ class GitHubLookupTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 GitHub().release('owner/repo', 'new-tag')
 
+    def test_missing_tag_checks_reference_without_resolving_a_commit(self):
+        github = GitHub()
+        with patch.object(github, 'run', side_effect=RuntimeError('gh: Not Found (HTTP 404)')) as run:
+            self.assertIsNone(github.tag_target('owner/repo', 'pending-tag'))
+            run.assert_called_once_with('api', 'repos/owner/repo/git/ref/tags/pending-tag')
+
+    def test_existing_annotated_tag_resolves_to_commit(self):
+        github = GitHub()
+        with patch.object(github, 'run', side_effect=[
+            '{"object": {"type": "tag", "sha": "annotated-tag-object"}}',
+            '{"sha": "' + COMMIT + '"}',
+        ]):
+            self.assertEqual(github.tag_target('owner/repo', 'existing-tag'), COMMIT)
+
+    def test_reference_errors_are_not_treated_as_missing_tags(self):
+        for message in ['HTTP 403', 'HTTP 422', 'Network unavailable']:
+            with self.subTest(message=message):
+                with patch.object(GitHub, 'run', side_effect=RuntimeError(message)):
+                    with self.assertRaises(RuntimeError):
+                        GitHub().tag_target('owner/repo', 'pending-tag')
+
 
 class FakeGitHub:
     def __init__(self, digest, *, existing=None, latest=None, comparison='ahead', head=OTHER, fail_upload=False):
@@ -103,6 +124,9 @@ class FakeGitHub:
 
     def release(self, repo, tag):
         return self.release_data
+
+    def tag_target(self, repo, tag):
+        return self.tag_commit
 
     def api(self, path, optional=False):
         if '/releases/tags/' in path:
@@ -170,6 +194,26 @@ class PublicationTests(unittest.TestCase):
         publish(github, 'owner/repo', self.pdf, self.data)
         self.assertFalse(github.release_data['draft'])
         self.assertIn(COMMIT, github.calls[-1])
+
+    def test_resume_draft_when_commit_endpoint_would_return_422(self):
+        github = GitHub()
+        draft = dict(draft=True, prerelease=False, target_commitish=COMMIT, assets=[])
+        uploaded = dict(draft, assets=[dict(name=self.pdf.name, state='uploaded',
+                                            digest='sha256:' + self.digest)])
+        def cli(*args):
+            if args[0] == 'api':
+                if '/commits/' in args[1]:
+                    raise RuntimeError(f'gh: No commit found for SHA: {self.data["tag"]} (HTTP 422)')
+                if '/git/ref/tags/' in args[1] or args[1].endswith('/releases/latest'):
+                    raise RuntimeError('gh: Not Found (HTTP 404)')
+                self.fail(f'Unexpected API call: {args}')
+            return ''
+        with patch.object(github, 'release', side_effect=[draft, uploaded]), \
+                patch.object(github, 'run', side_effect=cli) as run:
+            self.assertEqual(publish(github, 'owner/repo', self.pdf, self.data), self.data['tag'])
+        writes = [call.args for call in run.call_args_list if call.args[0] == 'release']
+        self.assertEqual([args[1] for args in writes], ['upload', 'edit'])
+        self.assertIn('--draft=false', writes[-1])
 
     def test_mismatched_remote_digest_leaves_release_draft(self):
         github = FakeGitHub('0' * 64)

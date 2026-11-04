@@ -40,6 +40,17 @@ class GitHub:
             raise
         return self.api(f'repos/{repo}/releases/{found["databaseId"]}')
 
+    def tag_target(self, repo, tag):
+        # An unpublished draft may have no Git tag yet. Check the reference
+        # endpoint (404 when absent); /commits/{tag} can instead return 422.
+        encoded = quote(tag, safe='')
+        reference = self.api(f'repos/{repo}/git/ref/tags/{encoded}', optional=True)
+        if reference is None:
+            return None
+        # Resolve via commits so annotated and lightweight tags both yield the
+        # source commit, rather than an annotated tag object's SHA.
+        return self.api(f'repos/{repo}/commits/{encoded}')['sha']
+
 
 def should_promote(github, repo, commit, tag):
     latest = github.api(f'repos/{repo}/releases/latest', optional=True)
@@ -82,8 +93,8 @@ def publish(github, repo, pdf, metadata):
                        '--draft', '--latest=false', '--title', f'Document revision {metadata["label"]}',
                        '--notes-file', str(path))
         release = github.release(repo, tag)
-    target = github.api(f'repos/{repo}/commits/{tag}', optional=True)
-    if target is not None and target['sha'] != commit:
+    target = github.tag_target(repo, tag)
+    if target is not None and target != commit:
         raise ValueError(f'Release tag {tag} points to a different source commit')
     if target is None and (not release['draft'] or release.get('target_commitish') != commit):
         raise ValueError('Release has neither the expected tag nor an exact pending source commit')
