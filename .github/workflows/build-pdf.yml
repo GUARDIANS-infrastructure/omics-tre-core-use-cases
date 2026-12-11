@@ -40,7 +40,7 @@ jobs:
 
       - name: Read source revision
         run: >-
-          python tools/revision.py --input use-cases/core-use-cases.md
+          python tools/revision.py --input docs/core-use-cases.md
           --output output/revision.json --require-clean
 
       - name: Build PDF
@@ -51,7 +51,7 @@ jobs:
 
       - name: Validate PDF provenance
         run: >-
-          python tools/revision.py --input use-cases/core-use-cases.md
+          python tools/revision.py --input docs/core-use-cases.md
           --output output/revision.json --require-clean
           --pdf output/pdf/core-use-cases.pdf
 

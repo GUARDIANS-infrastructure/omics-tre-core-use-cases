@@ -26,6 +26,6 @@ Evaluation must identify who pays and who remains responsible when research acti
 
 ## References
 
-- [UC-05](../../use-cases/core-use-cases.md)
+- [UC-05](../core-use-cases.md)
 - [Financial and lifecycle evidence](../source-basis.md)
 - [Closure and externally funded resource scenarios](../evaluation-scenarios.md)

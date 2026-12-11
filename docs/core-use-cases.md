@@ -79,10 +79,10 @@ Bursty computation, large retained datasets and transfers can dominate total ope
 
 ## UML use case diagrams
 
-![Figure 1. Core use cases for a human omics TRE](core-use-cases.svg)
+![Figure 1. Core use cases for a human omics TRE](diagrams/core-use-cases.svg)
 
 Figure 1 shows the primary and enabling roles for each use case. The boundary is the TRE system; lines indicate participation.
 
 Figure 2 illustrates concerns arising within the human omics scope using genomics examples. It shows a principal role for each use case.
 
-![Figure 2. Genomics-specific concerns for the five core use cases](core-use-cases-annotated.svg)
+![Figure 2. Genomics-specific concerns for the five core use cases](diagrams/core-use-cases-annotated.svg)

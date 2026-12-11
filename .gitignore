@@ -1,7 +1,7 @@
 # Generated deliverables and intermediate diagrams
 /output/
-/use-cases/*.svg
-/use-cases/*.png
+/docs/diagrams/*.svg
+/docs/diagrams/*.png
 *.pdf
 
 # Local Python environments and caches

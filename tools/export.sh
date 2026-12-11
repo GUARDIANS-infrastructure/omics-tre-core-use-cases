@@ -3,7 +3,8 @@ set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 project_dir=$(dirname -- "$script_dir")
-input="$project_dir/use-cases/core-use-cases.md"
+default_input="$project_dir/docs/core-use-cases.md"
+input="$default_input"
 output=""
 layout=""
 layout_selected=false
@@ -14,7 +15,7 @@ usage() {
 Usage: tools/export.sh [INPUT.md [OUTPUT.pdf]] [--layout FILE | --no-layout]
 
 Rebuild referenced PlantUML SVG/PNG files, then export Markdown to PDF.
-Defaults: use-cases/core-use-cases.md -> output/pdf/core-use-cases.pdf
+Defaults: docs/core-use-cases.md -> output/pdf/core-use-cases.pdf
 Custom inputs default to output/pdf/<input-name>.pdf.
 Relative arguments are resolved from your current directory.
 
@@ -56,7 +57,7 @@ if [[ -z "$output" ]]; then
     name=$(basename -- "$input")
     output="$project_dir/output/pdf/${name%.*}.pdf"
 fi
-if ! $layout_selected && [[ "$input" == "$project_dir/use-cases/core-use-cases.md" ]]; then
+if ! $layout_selected && [[ "$input" == "$default_input" ]]; then
     layout="$script_dir/core-use-cases.layout.json"
 fi
 [[ -z "$layout" || -f "$layout" ]] || die "Layout file does not exist: $layout"

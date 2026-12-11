@@ -26,6 +26,6 @@ Access, handling and release decisions need identifiable authorities and instruc
 
 ## References
 
-- [UC-01 and UC-04](../../use-cases/core-use-cases.md)
+- [UC-01 and UC-04](../core-use-cases.md)
 - [Source basis](../source-basis.md)
 - [Contextual output release](0004-contextual-output-release-decisions.md)

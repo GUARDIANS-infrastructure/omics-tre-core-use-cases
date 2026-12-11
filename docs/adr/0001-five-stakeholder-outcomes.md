@@ -24,6 +24,6 @@ Product owners can ask for evidence of five distinct outcomes. Detailed scenario
 
 ## References
 
-- [Core use cases](../../use-cases/core-use-cases.md)
+- [Core use cases](../core-use-cases.md)
 - [Evidence and interpretation](../source-basis.md)
 - [Supporting requirements and scope](0006-supporting-requirements-and-scope.md)

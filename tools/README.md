@@ -1,18 +1,27 @@
 # Document export
 
+Edit the [core use-case text](../docs/core-use-cases.md) in `docs/`. The PlantUML sources for [roles and participation](../docs/diagrams/core-use-cases.puml) and [genomics annotations](../docs/diagrams/core-use-cases-annotated.puml) live in `docs/diagrams/`. A local build makes the embedded diagrams visible in the Markdown preview.
+
 Edit the Markdown and PlantUML sources, then run the harness from the project directory:
 
 ```sh
 ./tools/export.sh
 ```
 
-The harness reads `use-cases/core-use-cases.md`, discovers its local image references, rebuilds each referenced SVG with a matching `.puml` source, and also writes a PNG beside it. It converts SVGs to temporary vector PDFs and writes the final document to `output/pdf/core-use-cases.pdf`. Figures stay sharp when zoomed or printed. No source text or captions are copied into the exporter.
+The harness reads `docs/core-use-cases.md`, discovers its local image references, rebuilds each referenced SVG with a matching `.puml` source, and also writes a PNG beside it. It converts SVGs to temporary vector PDFs and writes the final document to `output/pdf/core-use-cases.pdf`. Figures stay sharp when zoomed or printed. No source text or captions are copied into the exporter.
 
 The script locates its own directory, so it can also be invoked from elsewhere. Relative command-line paths are interpreted from the caller's current directory. Spaces in paths are supported.
 
 ## Dependencies
 
-Install Python 3.10 or later, Java, PlantUML with Graphviz, and `rsvg-convert` (usually packaged as `librsvg2-bin` or `librsvg2-tools`). Create a Python environment once, from the project directory:
+Install Bash, Python 3.10 or later, Java, PlantUML with Graphviz, and `rsvg-convert` (usually packaged as `librsvg2-bin` or `librsvg2-tools`). On Debian or Ubuntu, install the build tools and PDF font with:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y default-jre-headless plantuml graphviz librsvg2-bin fonts-liberation
+```
+
+Create a Python environment once, from the project directory:
 
 ```sh
 python3 -m venv tools/.venv
@@ -63,11 +72,21 @@ Set `SOURCE_BASE_URL` to a URL for the Markdown source directory, ending in `/`,
 
 ## Revision identity
 
+The PDF heading and footer use the source commit’s UTC date and first 12 SHA characters. PDF metadata and release notes record the full SHA. Use Git milestone tags when needed and keep revision dates and version numbers out of the Markdown.
+
 The harness freezes Git metadata before rendering, using `revision.py`, and passes it to the exporter as `--revision-file`. Direct Python exports infer the revision from the input Markdown's repository unless this option is supplied. `REVISION_FILE` lets CI supply frozen metadata. Uncommitted staged, unstaged and untracked non-ignored repository changes produce a Working copy label. Generated and ignored files do not affect it.
 
 Use `revision.py --input document.md --output revision.json --require-clean` to require a committed source. Adding `--pdf result.pdf` checks the PDF's source metadata and records its SHA-256 digest. The release job validates that digest before any GitHub writes.
 
 `publish_release.py` is a CI publishing tool requiring GitHub CLI and a token with repository contents write permission. It accepts `--repo`, `--metadata` and `--pdf`. It creates a draft at the exact source commit, verifies the uploaded PDF and only then publishes. It resumes incomplete drafts and never replaces a published asset. Calls must be serialised; the workflow uses GitHub's `queue: max` concurrency mode. It checks commit ancestry before advancing Latest so a slower older build cannot replace a newer published revision.
+
+## GitHub builds and publication
+
+The [Build PDF workflow](../.github/workflows/build-pdf.yml) uses Python 3.12 on Ubuntu 24.04. It runs on branch pushes other than `pdf`, on pull requests and on manual dispatch. Each successful build uploads a `pdf-build` artifact containing `pdf/core-use-cases.pdf` and `revision.json`, retained for 30 days.
+
+Successful pushes to `main` and manual builds of `main` also publish a GitHub release with the PDF attached and a source-based tag such as `build-20261104-abc123456789`. The latest successfully published PDF is copied to the `pdf` branch for GitHub preview. The preview and download become available after the first successful publication. A failed build or upload leaves the previous published PDF available. A deliberate rollback of `main` can publish the rollback revision as Latest.
+
+## Tests
 
 Run the tests without making any GitHub writes:
 
