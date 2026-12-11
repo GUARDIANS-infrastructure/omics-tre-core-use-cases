@@ -17,7 +17,9 @@ A person may hold several roles, with actions attributable to the role exercised
 
 ## UC-01 Authorise access to omics data
 
-> *As a* **Data Custodian**, *I want* to authorise who may use which omics data for a defined purpose and period, *so that* research respects the conditions under which the data was entrusted.
+**Primary actor** — Data Custodian
+
+**Goal** — Authorise who may use which omics data, for what purpose and for how long, in accordance with the conditions under which the data was entrusted.
 
 #### Enabling roles
 
@@ -29,7 +31,9 @@ Permissions may distinguish participants, samples, data types and dataset releas
 
 ## UC-02 Make omics data available at scale
 
-> *As a* **Data Steward**, *I want* to make the authorised omics data available to a research project, *so that* **Researchers** can use the correct data at the required scale.
+**Primary actor** — Data Steward
+
+**Goal** — Make the authorised omics data available to a research project so Researchers can use the correct data at the scale their work requires.
 
 #### Enabling roles
 
@@ -41,7 +45,9 @@ Large datasets, linked phenotypes, indexes and versioned references must remain 
 
 ## UC-03 Run omics workflows at scale
 
-> *As a* **Researcher**, *I want* to run reproducible omics analyses and workflows on authorised data using suitable scalable resources, *so that* I can answer research questions within the TRE.
+**Primary actor** — Researcher
+
+**Goal** — Run reproducible omics analyses and workflows on authorised data, using resources suited to the workload, to answer research questions within the TRE.
 
 #### Enabling roles
 
@@ -55,7 +61,9 @@ Analyses depend on diverse, changing tools, containers and reference datasets. *
 
 ## UC-04 Approve omics output release
 
-> *As a* **Data Custodian** or **Authorised Reviewer Delegate**, *I want* to assess and decide requests to release omics research outputs, *so that* useful results can leave the TRE within the applicable disclosure and use conditions.
+**Primary actor** — Data Custodian or Authorised Reviewer Delegate
+
+**Goal** — Assess requests to release omics research outputs and decide what may leave the TRE under the applicable disclosure and use conditions.
 
 #### Enabling roles
 
@@ -67,7 +75,9 @@ Derived data such as variants, sequence regions, and learned models, and auxilia
 
 ## UC-05 Fund and account for TRE resource use
 
-> *As a* **TRE Operator**, *I want* to agree funding responsibilities and account for resource use, *so that* the TRE can sustain research without unfunded computation or persistent storage costs.
+**Primary actor** — TRE Operator
+
+**Goal** — Agree who funds TRE resources and account for their use so the TRE can sustain research without unfunded compute or persistent storage costs.
 
 #### Enabling roles
 
